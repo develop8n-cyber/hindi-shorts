@@ -1,12 +1,11 @@
 {
-  "title": "इंटरनेट कैसे काम करता है",
+  "title": "गुरु और शिष्य",
   "voice": "hm_omega",
   "speed": 1.0,
   "gap": 0.25,
   "lines": [
-    { "text": "इंटरनेट एक विशाल कंप्यूटर नेटवर्क है।", "caption": "Internet, *a huge network* of computers." },
-    { "text": "डेटा समुद्र के नीचे के केबल्स से जाता है।", "caption": "Data travels via *undersea cables*." },
-    { "text": "राउटर्स डेटा को सही मंजिल तक पहुंचाते हैं।", "caption": "Routers send data to the *right address*." },
-    { "text": "वेबसाइट्स powerful servers पर रहती हैं।", "caption": "Websites live on *servers*." }
+    { "text": "गुरु ने शिष्य को कहा कि ध्यान से पढ़ना चाहिए।", "caption": "गुरु ने कहा, *ध्यान से* पढ़ना चाहिए।" },
+    { "text": "बिना ध्यान के ज्ञान नहीं मिलता।", "caption": "बिना *ध्यान* के, ज्ञान नहीं।" },
+    { "text": "पड़ते समय आंखें बंद रखना चाहिए।", "caption": "पढ़ते समय आंखें बंद रखना चाहिए।" }
   ]
 }
