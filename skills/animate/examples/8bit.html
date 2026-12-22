@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>8-bit example - Paris 1925, a con man sells the Eiffel Tower</title>
+<!-- 8-BIT STYLE EXAMPLE. One low-resolution canvas (180x320), scaled x6 with hard pixels, redrawn 12 times a second
+     from the timeline time. Palette = 16 fixed colours. Text = the built-in 5x7 pixel font below. Everything is drawn
+     from code, so it renders the same every time. -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000}
+#px{position:absolute;left:0;top:0;width:1080px;height:1920px;image-rendering:pixelated;image-rendering:crisp-edges}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="short" data-start="0" data-width="1080" data-height="1920" data-duration="8" data-fps="30">
+  <canvas id="px" width="180" height="320"></canvas>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+(function(){
+const W = 180, H = 320, DRAW_FPS = 12, DUR = 8;
+const cv = document.getElementById('px'), g = cv.getContext('2d');
+g.imageSmoothingEnabled = false;
+
+// ---------- palette (16 colours, PICO-8 style) ----------
+const P = {k:'#000000', navy:'#1d2b53', plum:'#7e2553', green:'#008751', brown:'#ab5236', dgrey:'#5f574f', lgrey:'#c2c3c7',
+  white:'#fff1e8', red:'#ff004d', orange:'#ffa300', yellow:'#ffec27', lgreen:'#00e436', blue:'#29adff', lav:'#83769c',
+  pink:'#ff77a8', peach:'#ffccaa', ol:'#000000'};
+
+// ---------- drawing helpers ----------
+const rect = (x,y,w,h,c) => { g.fillStyle = P[c] || c; g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+const px = (x,y,c) => rect(x,y,1,1,c);
+const box = (x,y,w,h,c) => { rect(x,y,w,h,'ol'); rect(x+1,y+1,w-2,h-2,c); };
+// sprite: array of strings, one char per pixel, map char -> colour; ' ' = transparent
+const sprite = (rows,x,y,map,s=1) => rows.forEach((r,j)=>[...r].forEach((ch,i)=>{ if(map[ch]) rect(x+i*s,y+j*s,s,s,map[ch]); }));
+// seeded random: never Math.random (the render must be the same every time)
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+// ---------- 5x7 pixel font ----------
+const FONT = {
+ A:'01110 10001 10001 11111 10001 10001 10001', B:'11110 10001 10001 11110 10001 10001 11110', C:'01110 10001 10000 10000 10000 10001 01110',
+ D:'11110 10001 10001 10001 10001 10001 11110', E:'11111 10000 10000 11110 10000 10000 11111', F:'11111 10000 10000 11110 10000 10000 10000',
+ G:'01110 10001 10000 10111 10001 10001 01111', H:'10001 10001 10001 11111 10001 10001 10001', I:'01110 00100 00100 00100 00100 00100 01110',
+ J:'00111 00010 00010 00010 00010 10010 01100', K:'10001 10010 10100 11000 10100 10010 10001', L:'10000 10000 10000 10000 10000 10000 11111',
+ M:'10001 11011 10101 10101 10001 10001 10001', N:'10001 10001 11001 10101 10011 10001 10001', O:'01110 10001 10001 10001 10001 10001 01110',
+ P:'11110 10001 10001 11110 10000 10000 10000', Q:'01110 10001 10001 10001 10101 10010 01101', R:'11110 10001 10001 11110 10100 10010 10001',
+ S:'01111 10000 10000 01110 00001 00001 11110', T:'11111 00100 00100 00100 00100 00100 00100', U:'10001 10001 10001 10001 10001 10001 01110',
+ V:'10001 10001 10001 10001 10001 01010 00100', W:'10001 10001 10001 10101 10101 10101 01010', X:'10001 10001 01010 00100 01010 10001 10001',
+ Y:'10001 10001 01010 00100 00100 00100 00100', Z:'11111 00001 00010 00100 01000 10000 11111',
+ 0:'01110 10001 10011 10101 11001 10001 01110', 1:'00100 01100 00100 00100 00100 00100 01110', 2:'01110 10001 00001 00010 00100 01000 11111',
+ 3:'11110 00001 00001 01110 00001 00001 11110', 4:'00010 00110 01010 10010 11111 00010 00010', 5:'11111 10000 11110 00001 00001 10001 01110',
+ 6:'00110 01000 10000 11110 10001 10001 01110', 7:'11111 00001 00010 00100 01000 01000 01000', 8:'01110 10001 10001 01110 10001 10001 01110',
+ 9:'01110 10001 10001 01111 00001 00010 01100', '.':'00000 00000 00000 00000 00000 01100 01100', ',':'00000 00000 00000 00000 01100 00100 01000',
+ '!':'00100 00100 00100 00100 00100 00000 00100', '?':'01110 10001 00001 00010 00100 00000 00100', "'":'00100 00100 01000 00000 00000 00000 00000',
+ '-':'00000 00000 00000 11111 00000 00000 00000', ':':'00000 01100 01100 00000 01100 01100 00000', '$':'00100 01111 10100 01110 00101 11110 00100',
+ ' ':'00000 00000 00000 00000 00000 00000 00000'};
+const textW = (t,s=1) => t.length * 6 * s - s;
+function text(t,x,y,c,s=1,shadow=true){
+  [...t.toUpperCase()].forEach((ch,i)=>{ const f = FONT[ch] || FONT[' ']; f.split(' ').forEach((row,j)=>[...row].forEach((b,k)=>{
+    if(b==='1'){ if(shadow) rect(x+(i*6+k)*s+s, y+j*s+s, s, s, 'k'); rect(x+(i*6+k)*s, y+j*s, s, s, c); } })); });
+}
+// caption: lines appear one by one, 3 drawings apart, centred near the top
+function caption(lines, f0, f){ lines.forEach((t,i)=>{ if(f < f0 + i*3) return; text(t, Math.round((W - textW(t,2))/2), 12 + i*18, 'white', 2); }); }
+
+// ---------- the props ----------
+function tower(x,y,sc=1,col='brown'){       // pixel Eiffel Tower: base centred on x, top at y, ~30*sc wide, 70*sc tall
+  const r = (a,b,w,h,c) => rect(x+a*sc, y+b*sc, w*sc, h*sc, c);
+  r(-1,0,2,4,'dgrey');
+  for(let k=0;k<66;k++){ const half = 1 + Math.floor(Math.pow(k/66,1.8)*15);
+    r(-half-1,4+k,2,1,'ol'); r(half-1,4+k,2,1,'ol'); if(k%6===3) r(-half+1,4+k,2*half-2,1,col); r(-half,4+k,1,1,col); r(half-1,4+k,1,1,col); }
+  r(-6,24,12,2,'ol'); r(-5,24,10,1,'orange'); r(-11,44,22,2,'ol'); r(-10,44,20,1,'orange');
+  for(let k=0;k<9;k++){ const a = Math.floor((1 - Math.pow((k-4)/4.5,2))*5); r(-4+k,64-a,1,a+6,a>1?'k':col); }
+}
+const MAN = ['    oooo    ','   okkkko   ','  okkkkkko  ',' oooooooooo ','   oppppo   ','   opeepo   ','   oppppo   ','   ommmmo   ',
+  '  osssrssso ',' osssrrsssso',' ossssrsssso',' oss sssssso',' opsssssspo ','  osssssso  ','  osso osso ','  oooo oooo '];
+const MANMAP = {o:'ol',k:'k',p:'peach',e:'ol',m:'brown',s:'dgrey',r:'red'};
+function dealer(x,y,hat,dir,f){
+  const eyes = dir<0 ? ' oeppo ' : dir>0 ? ' oppeo ' : ' opepo ';
+  const body = ['  oooo  ',' ohhhho ','ohhhhhho',' oppppo ',eyes,' oppppo ',' occcco ','occcccco','occcccco','occcccco',' oooooo '];
+  sprite(body, x, y + ((Math.floor(f/3)%2)?1:0), {o:'ol',h:hat,p:'peach',e:'ol',c:'lav'}, 4);
+}
+function sky(f){
+  [['navy',0,90],['plum',90,150],['pink',150,190],['orange',190,240]].forEach(([c,a,b])=>rect(0,a,W,b-a,c));
+  const R = rng(3); for(let i=0;i<30;i++){ const x = Math.floor(R()*W), y = Math.floor(R()*80), ph = Math.floor(R()*6); if((f+ph)%6<4) px(x,y+40,'white'); }
+}
+
+// ---------- one drawing = one function of the drawing number f ----------
+function frame(f){
+  g.setTransform(1,0,0,1,0,0);
+  g.setTransform(1,0,0,1,0,0); rect(0,0,W,H,'k');
+  const shake = (f>=80 && f<86) ? [0,2,-2,1,-1,0][f-80] : 0;
+  g.setTransform(1,0,0,1,shake,0);
+  if(f < 32){                                                    // scene 1: PARIS 1925
+    sky(f);
+    [[20,150],[120,128],[60,110]].forEach(([cx,cy],k)=>{ const x = ((cx + Math.floor(f/3) + k*7) % (W+40)) - 20;
+      rect(x,cy,26,5,'white'); rect(x+4,cy-3,14,3,'white'); rect(x+2,cy+5,22,1,'lav'); });
+    tower(W/2, 92 + Math.max(0, 6 - Math.floor(f/2)), 2);
+    rect(0,236,W,H-236,'navy');
+    for(let i=0;i<12;i++){ const x = i*16-4, h = 18 + (i*7)%14; rect(x,240-h,15,h+4,'k'); }
+    for(let i=0;i<7;i++){ const x = i*28-6, top = 252 + (i*11)%18; box(x,top,27,H-top,'plum');
+      for(let wy=top+6; wy<H-4; wy+=10) for(const wx of [x+5,x+13,x+21]) rect(wx,wy,4,5,((wx*7+wy*3+Math.floor(f/4))%5)!==0?'yellow':'navy'); }
+    caption(['PARIS','1925'], 2, f);
+  } else {                                                       // scene 2: the meeting room
+    rect(0,0,W,H,'plum'); for(let y=0;y<230;y+=8) rect(0,y,W,1,'brown');
+    const wx = 56, wy = 82;
+    box(wx,wy,68,84,'navy'); rect(wx+1,wy+50,66,33,'pink'); tower(wx+34,wy+10,1);
+    rect(wx+33,wy,2,84,'ol'); rect(wx,wy+40,68,2,'ol'); rect(30,80,10,120,'red'); rect(140,80,10,120,'red');
+    rect(0,230,W,H-230,'dgrey'); box(6,214,168,40,'brown'); rect(7,214,166,4,'orange');
+    sprite(MAN, W/2-18, 158 + ((Math.floor(f/4)%2)?1:0), MANMAP, 3);
+    ['green','blue','dgrey','orange','lgreen'].forEach((hat,i)=>{ const hx = [2,38,74,110,146][i], on = f >= 40 + i*2;
+      dealer(hx, 246, hat, on ? (hx < W/2 ? -1 : 1) : 0, f + i); });
+    if(f >= 66){ const x = Math.min(W/2-8, 30 + (f-66)*4); box(x,218,16,10,'white'); rect(x+3,221,10,1,'dgrey'); rect(x+3,224,7,1,'dgrey'); }
+    if(f >= 80){ const sc = f===80 ? 3 : 2, tw = textW('SOLD',sc), x0 = wx+34-Math.floor(tw/2), y0 = wy+22;
+      rect(x0-4,y0-4,tw+8,7*sc+8,'red'); rect(x0-2,y0-2,tw+4,7*sc+4,'white'); rect(x0-1,y0-1,tw+2,7*sc+2,'red'); text('SOLD',x0,y0,'white',sc,false); }
+    if(f < 64) caption(['A CON MAN','MEETS 5','DEALERS'], 34, f); else caption(['AND SELLS','THEM THE','TOWER!'], 66, f);
+  }
+}
+
+// ---------- timeline: the renderer seeks it; we redraw on every seek ----------
+let last = -1;
+function renderAt(t){ const f = Math.min(DUR*DRAW_FPS-1, Math.floor(t*DRAW_FPS + 1e-6)); if(f===last) return; last = f; frame(f); }
+const tl = gsap.timeline({paused:true});
+const drv = {t:0};
+tl.to(drv, {t:DUR, duration:DUR, ease:'none', onUpdate:()=>renderAt(tl.time())}, 0);
+window.addEventListener('hf-seek', e => renderAt(e.detail.time));
+renderAt(0);
+window.__timelines['short'] = tl;
+})();
+</script>
+</body>
+</html>
