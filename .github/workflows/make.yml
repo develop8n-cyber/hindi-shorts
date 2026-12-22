@@ -1,0 +1,44 @@
+name: make-short
+on:
+  workflow_dispatch:
+  push:
+    paths: ["script.json", "custom/**", "tools/**", "vendor/**", ".github/workflows/make.yml"]
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/cache@v4
+        with: { path: models, key: kokoro-models-v1 }
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install kokoro-onnx==0.6.1 soundfile numpy
+      - name: Voice and timings
+        run: python tools/make_voice.py
+      - name: Build video file
+        run: python tools/build_html.py
+      - name: Render silent video
+        run: |
+          npx -y hyperframes render . -o build/short.mp4 -q standard || {
+            echo "retrying with the Chrome already installed on the runner";
+            HYPERFRAMES_BROWSER_PATH="$(command -v google-chrome)" npx -y hyperframes render . -o build/short.mp4 -q standard; }
+      - name: Add voice and check sync
+        run: |
+          ffmpeg -v error -y -i build/short.mp4 -i build/voice.wav -c:v copy -c:a aac -b:a 192k -shortest build/final.mp4
+          V=$(ffprobe -v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 build/final.mp4)
+          A=$(ffprobe -v error -select_streams a:0 -show_entries stream=duration -of csv=p=0 build/final.mp4)
+          echo "video $V s, audio $A s"
+          python -c "import sys; v,a=float('$V'),float('$A'); sys.exit(0 if abs(v-a)<0.1 else 'SYNC PROBLEM: lengths differ')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-short
+          path: |
+            build/final.mp4
+            build/voice.wav
+            build/timings.json
