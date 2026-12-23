@@ -1,11 +1,14 @@
 {
-  "title": "गुरु और शिष्य",
+  "title": "इंटरनेट कैसे काम करता है",
   "voice": "hm_omega",
   "speed": 1.0,
-  "gap": 0.25,
+  "gap": 0.3,
   "lines": [
-    { "text": "गुरु ने शिष्य को कहा कि ध्यान से पढ़ना चाहिए।", "caption": "गुरु ने कहा, *ध्यान से* पढ़ना चाहिए।" },
-    { "text": "बिना ध्यान के ज्ञान नहीं मिलता।", "caption": "बिना *ध्यान* के, ज्ञान नहीं।" },
-    { "text": "पड़ते समय आंखें बंद रखना चाहिए।", "caption": "पढ़ते समय आंखें बंद रखना चाहिए।" }
+    { "text": "आप ब्राउज़र में किसी वेबसाइट का नाम टाइप करते हैं।", "caption": "Aap browser mein *website ka naam* type karte ho." },
+    { "text": "आपका राउटर यह रिक्वेस्ट आपके इंटरनेट प्रोवाइडर तक भेजता है।", "caption": "Router request *ISP* tak bhejta hai." },
+    { "text": "फिर डी एन एस उस नाम को एक नंबर वाले पते में बदल देता है, जिसे आई पी एड्रेस कहते हैं।", "caption": "DNS naam ko *IP address* mein badalta hai." },
+    { "text": "डेटा छोटे छोटे पैकेट बनकर समुद्र के नीचे बिछी केबलों से सफर करता है।", "caption": "Data *packets* banke *undersea cables* se safar karta hai." },
+    { "text": "वेबसाइट का सर्वर आपको जवाब वापस भेज देता है।", "caption": "Server *jawab* wapas bhejta hai." },
+    { "text": "आपका ब्राउज़र सारे पैकेट जोड़कर पूरा पेज दिखा देता है। और यह सब एक सेकंड से भी कम में होता है।", "caption": "Browser page jod deta hai — sab *1 second se kam* mein!" }
   ]
 }

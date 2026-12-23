@@ -4,15 +4,21 @@ import base64, html, json, os, re
 
 T = json.load(open("build/timings.json")); S = json.load(open("script.json", encoding="utf-8"))
 if os.path.exists("custom/short.html"):
-    # custom scene written by an agent. Tokens: __TIMINGS__ (JSON), __TOTAL__ (seconds), __GSAP__ (library code), __FONTS__ (css @font-face for Hindi/Latin text)
+    # custom scene written by an agent. Tokens: __TIMINGS__, __TOTAL__, __CAPTIONS__ (list from script.json), __GSAP__, __KIT__ (SceneKit), __FONTS__
     b64 = lambda f: base64.b64encode(open(os.path.join("vendor", f), "rb").read()).decode()
     fonts = ("@font-face{font-family:'Noto Sans Devanagari';font-weight:800;src:url(data:font/woff2;base64," + b64("nsd-deva-800.woff2") + ") format('woff2');unicode-range:U+0900-097F,U+200C-200D,U+20B9}"
              "@font-face{font-family:'Noto Sans Devanagari';font-weight:800;src:url(data:font/woff2;base64," + b64("nsd-latin-800.woff2") + ") format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}")
     h = open("custom/short.html", encoding="utf-8").read()
+    if "SceneKit.init(" not in h or "S.finish()" not in h:
+        raise SystemExit("custom/short.html does not use SceneKit. Write scene.json instead (see README) and let tools/make_scene.py generate the scene. Hand-written scenes are not allowed.")
     h = (h.replace("__TIMINGS__", json.dumps(T)).replace("__TOTAL__", str(T["total"])).replace("__FONTS__", fonts)
+          .replace("__CAPTIONS__", json.dumps([l.get("caption", l["text"]) for l in S["lines"]], ensure_ascii=False))
+          .replace("__KIT__", open("vendor/scenekit.js", encoding="utf-8").read().replace("</script", "<\\/script"))
           .replace("__GSAP__", open("vendor/gsap.min.js", encoding="utf-8").read().replace("</script", "<\\/script")))
     open("index.html", "w", encoding="utf-8").write(h); print("used custom/short.html"); raise SystemExit
 
+if not S.get("mode") == "text":
+    raise SystemExit("No scene.json / custom scene found. Add scene.json (see README). Caption-only text mode runs only if script.json has \"mode\": \"text\".")
 total = T["total"]
 beats = []
 for ln, tm in zip(S["lines"], T["lines"]):

@@ -1,0 +1,366 @@
+{
+ "bg": "sky",
+ "beats": [
+  {
+   "step": [
+    1,
+    "URL type karo"
+   ],
+   "actors": [
+    {
+     "id": "me",
+     "type": "laptop",
+     "x": 240,
+     "y": 560,
+     "label": "Aap"
+    },
+    {
+     "id": "web",
+     "type": "globe",
+     "x": 840,
+     "y": 560,
+     "label": "Website",
+     "at": 0.45
+    }
+   ],
+   "texts": [
+    {
+     "text": "www.example.com",
+     "x": 330,
+     "y": 330,
+     "bg": "#fff",
+     "size": 46,
+     "at": 0.2
+    }
+   ],
+   "links": [
+    {
+     "from": "me",
+     "to": "web",
+     "dashed": true,
+     "at": 0.5
+    }
+   ],
+   "sends": [
+    {
+     "from": "me",
+     "to": "web",
+     "at": 0.65,
+     "dur": 0.3
+    }
+   ]
+  },
+  {
+   "step": [
+    2,
+    "Router se ISP tak"
+   ],
+   "actors": [
+    {
+     "id": "me",
+     "type": "laptop",
+     "x": 160,
+     "y": 560,
+     "size": 230,
+     "label": "Aap"
+    },
+    {
+     "id": "rt",
+     "type": "router",
+     "x": 540,
+     "y": 560,
+     "label": "Router",
+     "at": 0.1
+    },
+    {
+     "id": "isp",
+     "type": "building",
+     "x": 930,
+     "y": 560,
+     "label": "ISP",
+     "at": 0.3
+    }
+   ],
+   "links": [
+    {
+     "from": "me",
+     "to": "rt",
+     "at": 0.2
+    },
+    {
+     "from": "rt",
+     "to": "isp",
+     "at": 0.4
+    }
+   ],
+   "sends": [
+    {
+     "from": "me",
+     "to": "rt",
+     "at": 0.35,
+     "dur": 0.2
+    },
+    {
+     "from": "rt",
+     "to": "isp",
+     "at": 0.6,
+     "dur": 0.25
+    }
+   ]
+  },
+  {
+   "step": [
+    3,
+    "DNS = phonebook"
+   ],
+   "actors": [
+    {
+     "id": "isp",
+     "type": "building",
+     "x": 200,
+     "y": 580,
+     "label": "ISP"
+    },
+    {
+     "id": "dns",
+     "type": "book",
+     "x": 880,
+     "y": 580,
+     "label": "DNS",
+     "at": 0.15
+    }
+   ],
+   "texts": [
+    {
+     "text": "www.example.com ?",
+     "x": 380,
+     "y": 290,
+     "bg": "#fff",
+     "size": 44,
+     "at": 0.25
+    }
+   ],
+   "sends": [
+    {
+     "from": "isp",
+     "to": "dns",
+     "at": 0.3,
+     "dur": 0.2
+    },
+    {
+     "from": "dns",
+     "to": "isp",
+     "at": 0.6,
+     "dur": 0.2,
+     "color": "#22c55e"
+    }
+   ],
+   "says": [
+    {
+     "actor": "dns",
+     "text": "93.184.216.34",
+     "at": 0.58
+    }
+   ]
+  },
+  {
+   "step": [
+    4,
+    "Undersea cables"
+   ],
+   "sea": {
+    "y": 640,
+    "at": 0.05
+   },
+   "actors": [
+    {
+     "id": "isp",
+     "type": "building",
+     "x": 160,
+     "y": 450,
+     "size": 240,
+     "label": "ISP"
+    },
+    {
+     "id": "srv",
+     "type": "server",
+     "x": 920,
+     "y": 450,
+     "size": 240,
+     "label": "Server",
+     "at": 0.1
+    },
+    {
+     "id": "c1",
+     "type": "dot",
+     "x": 160,
+     "y": 850,
+     "at": 0.1
+    },
+    {
+     "id": "c2",
+     "type": "dot",
+     "x": 920,
+     "y": 850,
+     "at": 0.1
+    }
+   ],
+   "texts": [
+    {
+     "text": "Internet",
+     "x": 540,
+     "y": 330,
+     "size": 60,
+     "at": 0.1
+    }
+   ],
+   "links": [
+    {
+     "from": "isp",
+     "to": "c1",
+     "at": 0.15
+    },
+    {
+     "from": "srv",
+     "to": "c2",
+     "at": 0.15
+    },
+    {
+     "from": "c1",
+     "to": "c2",
+     "dashed": true,
+     "at": 0.2,
+     "color": "#facc15"
+    }
+   ],
+   "sends": [
+    {
+     "from": "c1",
+     "to": "c2",
+     "at": 0.3,
+     "dur": 0.22
+    },
+    {
+     "from": "c1",
+     "to": "c2",
+     "at": 0.45,
+     "dur": 0.22
+    },
+    {
+     "from": "c1",
+     "to": "c2",
+     "at": 0.6,
+     "dur": 0.22
+    },
+    {
+     "from": "c1",
+     "to": "c2",
+     "at": 0.75,
+     "dur": 0.22
+    }
+   ]
+  },
+  {
+   "step": [
+    5,
+    "Server ka jawab"
+   ],
+   "actors": [
+    {
+     "id": "srv",
+     "type": "server",
+     "x": 840,
+     "y": 560,
+     "label": "Server"
+    },
+    {
+     "id": "me",
+     "type": "laptop",
+     "x": 230,
+     "y": 560,
+     "label": "Aap",
+     "at": 0.1
+    }
+   ],
+   "texts": [
+    {
+     "text": "Website ka data",
+     "x": 540,
+     "y": 330,
+     "size": 56,
+     "at": 0.3
+    }
+   ],
+   "links": [
+    {
+     "from": "srv",
+     "to": "me",
+     "at": 0.2,
+     "color": "#22c55e"
+    }
+   ],
+   "sends": [
+    {
+     "from": "srv",
+     "to": "me",
+     "at": 0.35,
+     "dur": 0.2,
+     "color": "#22c55e"
+    },
+    {
+     "from": "srv",
+     "to": "me",
+     "at": 0.55,
+     "dur": 0.2,
+     "color": "#22c55e"
+    },
+    {
+     "from": "srv",
+     "to": "me",
+     "at": 0.75,
+     "dur": 0.2,
+     "color": "#22c55e"
+    }
+   ]
+  },
+  {
+   "step": [
+    6,
+    "Page khul gaya"
+   ],
+   "actors": [
+    {
+     "id": "me",
+     "type": "laptop",
+     "x": 540,
+     "y": 520,
+     "size": 360
+    },
+    {
+     "id": "ok",
+     "type": "check",
+     "x": 760,
+     "y": 360,
+     "size": 150,
+     "at": 0.5
+    }
+   ],
+   "texts": [
+    {
+     "text": "1 second se kam!",
+     "x": 540,
+     "y": 850,
+     "size": 76,
+     "bg": "#fff",
+     "at": 0.65
+    }
+   ],
+   "pulses": [
+    {
+     "actor": "ok",
+     "at": 0.7
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@ name: make-short
 on:
   workflow_dispatch:
   push:
-    paths: ["script.json", "custom/**", "tools/**", "vendor/**", ".github/workflows/make.yml"]
+    paths: ["script.json", "scene.json", "custom/**", "tools/**", "vendor/**", ".github/workflows/make.yml"]
 jobs:
   make:
     runs-on: ubuntu-latest
@@ -19,6 +19,8 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install kokoro-onnx==0.6.1 soundfile numpy
+      - name: Check scene.json (fails early with a clear message)
+        run: python tools/make_scene.py
       - name: Voice and timings
         run: python tools/make_voice.py
       - name: Build video file
